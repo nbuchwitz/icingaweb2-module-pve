@@ -11,7 +11,7 @@
 Download the latest version and extract it to a folder named `pve`
 in one of your Icinga Web 2 module path directories.
 
-You might want to use a script as follows for this task:
+For example with this script:
 ```sh
 ICINGAWEB_MODULEPATH="/usr/share/icingaweb2/modules"
 REPO_URL="https://github.com/nbuchwitz/icingaweb2-module-pve"
@@ -24,9 +24,7 @@ wget -q -O - "$URL" | tar xfz - -C "${TARGET_DIR}" --strip-components 1
 
 ## Installation from GIT repository
 
-Another convenient method is the installation directly from our GIT repository.
-Just clone the repository to one of your Icinga Web 2 module path directories.
-It will be immediately ready for use:
+Clone the repository to one of your Icinga Web 2 module path directories:
 
 ```sh
 ICINGAWEB_MODULEPATH="/usr/share/icingaweb2/modules"
@@ -34,8 +32,6 @@ REPO_URL="https://github.com/nbuchwitz/icingaweb2-module-pve"
 TARGET_DIR="${ICINGAWEB_MODULEPATH}/pve"
 git clone "${REPO_URL}" "${TARGET_DIR}"
 ```
-
-You can now directly use our current GIT master or check out a specific version.
 
 ## Enable the newly installed module
 
@@ -45,11 +41,8 @@ Enable the `pve` module either on the CLI by running
 icingacli module enable pve
 ```
 
-Or go to your Icinga Web 2 frontend, choose `Configuration` -&gt; `Modules`, chose the `pve` module and `enable` it.
-
-It might afterwards be necessary to refresh your web browser to be sure that
-newly provided styling is loaded.
+Or go to your Icinga Web 2 frontend, choose `Configuration` -&gt; `Modules`, choose the `pve` module and `enable` it.
 
 ## Configuration
 
-The configuration of the module is described in the [configuration](02-Configuration.md) chapter.
+See [Configuration](02-Configuration.md).
