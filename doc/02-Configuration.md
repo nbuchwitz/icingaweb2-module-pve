@@ -92,7 +92,7 @@ Each row is one interface. Apart from `id` and `node`, the fields are those of t
 | `bridge_ports` \* | string | Ports of the bridge, separated by space | `eno1 eno2` |
 | `bridge_vids` \* | string | VLANs allowed on a VLAN aware bridge | `2-4094` |
 | `slaves` \* | string | Interfaces of the bond, separated by space | `eno1 eno2` |
-| `vlan-id` \* | integer | VLAN tag | `42` |
+| `vlan-id` \* | string | VLAN tag | `42` |
 | `vlan-raw-device` \* | string | Raw device of the VLAN interface | `vmbr0` |
 
 ### Virtual Machines / LXC Container (object type `Virtual Machines`)
