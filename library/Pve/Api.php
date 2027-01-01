@@ -168,7 +168,8 @@ class Api
                 "content" => $contents,
                 "shared" => (int) ($storage["shared"] ?? 0) === 1,
                 "node" => $storage["node"],
-                "type" => $storage["type"],
+                // "type" is always "storage"
+                "type" => $storage["plugintype"] ?? $storage["type"],
                 "capacity" => $storage["maxdisk"] ?? null,
             ];
         }
