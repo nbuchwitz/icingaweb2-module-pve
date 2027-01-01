@@ -128,4 +128,22 @@ class ApiTest extends TestCase
             (object) ['pool_id' => 'web/internal', 'comment' => 'Intranet'],
         ], $api->getPools());
     }
+
+    public function testContainerConfig()
+    {
+        $api = new FakeApi([
+            self::VMS => [$this->vm(['id' => 'lxc/101', 'vmid' => 101, 'type' => 'lxc'])],
+            'get /nodes/pve1/lxc/101/config' => [
+                'description' => "Web server\n",
+                'ostype' => 'debian',
+                'net0' => 'name=eth0,bridge=vmbr0,hwaddr=AA:BB,ip=192.0.2.2/24,ip6=auto,type=veth',
+            ],
+        ]);
+
+        $vm = $api->getVMs(false, true)[0];
+
+        $this->assertSame('Web server', $vm->description);
+        $this->assertSame('debian', $vm->os_type);
+        $this->assertSame('192.0.2.2/24', $vm->guest_network['eth0']['ipv4']);
+    }
 }

@@ -301,6 +301,8 @@ class Api
                     foreach ($this->get($url) as $key => $val) {
                         if ($key == "description" and $config) {
                             $vm['description'] = trim(stripslashes($val));
+                        } elseif ($key == "ostype" and $config) {
+                            $vm['os_type'] = $val;
                         } elseif (preg_match('/^net.*/', $key)) {
                             $interface = ['ip' => [], 'ip6' => [], 'hwaddr' => 'N/A'];
 
