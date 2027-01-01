@@ -226,17 +226,18 @@ class Api
 
         foreach ($this->get("/cluster/resources?type=vm") as $el) {
             // filter VM templates
-            if ($el['template'] === 1) {
+            if (($el['template'] ?? 0) === 1) {
                 continue;
             }
 
             $vm = [
                 "vm_id" => $el['vmid'],
                 "vm_host" => $el['node'],
-                "vm_name" => $el['name'],
+                // missing if the status is unknown, e.g. on an offline node
+                "vm_name" => $el['name'] ?? null,
                 "vm_type" => $el['type'],
-                "hardware_cpu" => (int) $el['maxcpu'],
-                "hardware_memory" => (int) $el['maxmem'] / 1024 * 1024,
+                "hardware_cpu" => isset($el['maxcpu']) ? (int) $el['maxcpu'] : null,
+                "hardware_memory" => isset($el['maxmem']) ? (int) $el['maxmem'] : null,
                 "tags" => $el['tags'] ?? "",
             ];
 
@@ -361,8 +362,9 @@ class Api
         foreach ($this->get("/nodes") as $el) {
             $node = [
                 "name" => $el['node'],
-                "cpu" => (int) $el['maxcpu'],
-                "memory" => (int) $el['maxmem']
+                // missing if the node is offline
+                "cpu" => isset($el['maxcpu']) ? (int) $el['maxcpu'] : null,
+                "memory" => isset($el['maxmem']) ? (int) $el['maxmem'] : null,
             ];
 
             $nodes[] = (object) $node;
