@@ -6,16 +6,9 @@ use Icinga\Module\Director\Hook\ImportSourceHook;
 use Icinga\Module\Director\Web\Form\QuickForm;
 use Icinga\Module\Pve\Api;
 
-/**
- * Class ImportSource
- *
- * This is where we provide an Import Source for the Icinga Director
- */
 class ImportSource extends ImportSourceHook
 {
-    /**
-     * @var Api
-     */
+    /** @var Api */
     protected $api;
 
     /**
@@ -157,7 +150,7 @@ class ImportSource extends ImportSourceHook
                 [
                 'label' => $form->translate('Fetch VM HA state'),
                 'description' => $form->translate(
-                    'Fetch VM HA state. This will result in an additional query for each VM, thus can be slow for larger environments.'
+                    'Needs an additional request for each VM, which can be slow in larger environments.'
                 ),
                 ],
                 'n'
@@ -169,7 +162,7 @@ class ImportSource extends ImportSourceHook
                 [
                 'label' => $form->translate('Fetch VM configuration'),
                 'description' => $form->translate(
-                    'Fetch VM configuration for additional data (eg. descript or ostype). This will result in an additional query for each VM, thus can be slow for larger environments.'
+                    'Fetch the description and OS type. Needs an additional request for each VM, which can be slow in larger environments.'
                 ),
                 ],
                 'n'
@@ -182,8 +175,7 @@ class ImportSource extends ImportSourceHook
             [
             'label' => $form->translate('Verify Peer'),
             'description' => $form->translate(
-                'Whether we should check that our peer\'s certificate has'
-                . ' been signed by a trusted CA. This is strongly recommended.'
+                'Check that the certificate has been signed by a trusted CA (strongly recommended)'
             )
             ],
             'y'
@@ -194,8 +186,7 @@ class ImportSource extends ImportSourceHook
             array(
             'label' => $form->translate('Verify Host'),
             'description' => $form->translate(
-                'Whether we should check that the certificate matches the'
-                . 'configured host'
+                'Check that the certificate matches the configured host'
             )
             ),
             'y'
@@ -207,10 +198,7 @@ class ImportSource extends ImportSourceHook
             array(
             'label' => $form->translate('PVE host'),
             'description' => $form->translate(
-                'In most cases you want to use a fully qualified domain name (and should'
-                . ' match it\'s certificate). Alternatively, an IP address is fine.'
-                . ' Please use <host>:<port> in case you\'re not using default'
-                . ' HTTP(s) ports'
+                'Hostname or IP address, has to match the certificate if "Verify Host" is enabled'
             ),
             'required' => true,
             )
@@ -275,7 +263,7 @@ class ImportSource extends ImportSourceHook
             array(
             'label' => $form->translate('Username'),
             'description' => $form->translate(
-                'Will be used for API authentication against your PVE host'
+                'Name of the PVE user without the realm'
             ),
             'required' => true,
             )

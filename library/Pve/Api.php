@@ -3,61 +3,40 @@
 namespace Icinga\Module\Pve;
 
 /**
- * Proxmox VE API class
- *
- * Encapsulates the API communication with a Proxmox VE api endpoints
- * and provides functions for the import sources.
+ * Fetches the data for the import source from the Proxmox VE API
  *
  * @package Pve
  * @author  Nicolai Buchwitz <nb@tipi-net.de>
  */
 class Api
 {
-    /**
-     * @var CurlLoader curl loader instance for API calls.
-     */
+    /** @var CurlLoader */
     private $curl;
 
-    /**
-     * @var string hostname of the API server
-     */
+    /** @var string */
     private $host;
 
-    /**
-     * @var integer port of the API server
-     */
+    /** @var int */
     private $port;
 
-    /**
-     * @var string authentification realm
-     */
+    /** @var string */
     private $realm;
 
-    /**
-     * @var string username
-     */
+    /** @var string */
     private $user;
 
-    /**
-     * @var int timestamp of last login
-     */
+    /** @var int timestamp of last login */
     private $loginTimestamp = 0;
 
-    /**
-     * @var array login ticket
-     */
+    /** @var array login ticket */
     private $loginTicket;
 
-    /**
-     * @var string api token for login
-     */
+    /** @var string TOKEN_ID=TOKEN_SECRET */
     private $loginToken;
 
     /**
-     * Api constructor.
-     *
      * @param string  $host
-     * @param integer $port
+     * @param int     $port
      * @param string  $realm
      * @param string  $user
      */
@@ -81,37 +60,21 @@ class Api
         return $this->curl;
     }
 
-    /**
-     * @return string hostname
-     */
     protected function host()
     {
         return $this->host;
     }
 
-    /**
-     * @return string api port
-     */
     protected function port()
     {
         return $this->port;
     }
 
-    /**
-     * Builds our base url
-     *
-     * @return string complete api url
-     */
     protected function makeLocation()
     {
         return sprintf("https://%s:%s/api2/json", $this->host(), $this->port());
     }
 
-    /**
-     * Checks if we have a valid ticket for authentication and if it is still valid
-     *
-     * @return bool
-     */
     protected function hasValidTicket()
     {
         if ($this->loginTicket == null || $this->loginTimestamp >= (time() + 7200)) {
@@ -156,8 +119,6 @@ class Api
                 }
             }
 
-            // provide sorted storage contents as list,
-            // so it can be used easier with modifiers
             $contents = (array) explode(",", $storage["content"]);
             sort($contents);
 
@@ -173,8 +134,7 @@ class Api
             ];
         }
 
-        // sort results by id in order to ensure that the import
-        // check works correctly
+        // Director detects a different order as a change
         $id = array_column($storages, 'storage_id');
         array_multisort($id, SORT_ASC, $storages);
 
@@ -191,7 +151,6 @@ class Api
             ];
         }
 
-        // to prevent false positive change checks, ensure import values are sorted
         $id = array_column($pools, 'pool_id');
         array_multisort($id, SORT_ASC, $pools);
 
@@ -214,7 +173,6 @@ class Api
         $vms = [];
 
         foreach ($this->get("/cluster/resources?type=vm") as $el) {
-            // filter VM templates
             if (($el['template'] ?? 0) === 1) {
                 continue;
             }
@@ -234,13 +192,11 @@ class Api
                 $vm['vm_pool'] = $el['pool'];
             }
 
-            // initialize guest agent variable
             if ($guestAgent) {
                 $vm['guest_agent'] = false;
             }
 
             if ($ha) {
-                // fetch HA state if enabled in configuration
                 $url = sprintf("/nodes/%s/%s/status/current", $el['node'], $el['id']);
                 $status = $this->get($url);
                 $vm['vm_ha'] = $status['ha']['managed'] === 1;
@@ -265,7 +221,6 @@ class Api
 
 
                             foreach ($network as $row) {
-                                // skip loopback interface
                                 if (preg_match('/^(lo|Loopback).*/', $row['name'])) {
                                     continue;
                                 }
@@ -296,8 +251,6 @@ class Api
                 case "lxc":
                     $url = sprintf("/nodes/%s/%s/config", $el['node'], $el['id']);
 
-                    // get network interfaces
-
                     foreach ($this->get($url) as $key => $val) {
                         if ($key == "description" and $config) {
                             $vm['description'] = trim(stripslashes($val));
@@ -306,11 +259,10 @@ class Api
                         } elseif (preg_match('/^net.*/', $key)) {
                             $interface = ['ip' => [], 'ip6' => [], 'hwaddr' => 'N/A'];
 
-                            // @todo: better way of doing this?
                             foreach (explode(',', $val) as $part) {
                                 $elem = explode('=', $part);
 
-                                // ignore interfaces with dynamic configuration
+                                // ignore addresses which are not in the config
                                 if (in_array(
                                     $elem['0'],
                                     ['ip', 'ip6']
@@ -322,7 +274,6 @@ class Api
                                 $interface[$elem[0]] = $elem[1];
                             }
 
-                            // filter empty interfaces (eg. dynamic)
                             if (empty($interface['ip']) && empty($interface['ip6'])) {
                                 continue;
                             }
@@ -361,7 +312,6 @@ class Api
             $nodes[] = (object) $node;
         }
 
-        // to prevent false positive change checks, ensure import values are sorted
         $id = array_column($nodes, 'name');
         array_multisort($id, SORT_ASC, $nodes);
 
@@ -386,18 +336,12 @@ class Api
             }
         }
 
-        // to prevent false positive change checks, ensure import values are sorted
         $id = array_column($interfaces, 'id');
         array_multisort($id, SORT_ASC, $interfaces);
 
         return $interfaces;
     }
 
-    /**
-     * Prepare request headers
-     *
-     * This will add the login token if present to the headers
-     */
     private function getHeaders()
     {
         $headers = [];
@@ -449,9 +393,7 @@ class Api
     }
 
     /**
-     * Log in to PVE API with password (legacy)
-     *
-     * This will retrieve a session ticket and pass it with subsequent requests
+     * Get a session ticket with the password and use it for all further requests
      */
     public function loginWithPassword(#[\SensitiveParameter] $password)
     {
@@ -479,9 +421,6 @@ class Api
         }
     }
 
-    /**
-     * Logout, destroy our session
-     */
     public function logout()
     {
         $this->loginTimestamp = null;
