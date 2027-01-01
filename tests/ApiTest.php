@@ -76,4 +76,13 @@ class ApiTest extends TestCase
         $this->assertNull($vms[0]->hardware_cpu);
         $this->assertNull($vms[0]->hardware_memory);
     }
+
+    public function testStorageTypeIsPluginType()
+    {
+        $api = new FakeApi([self::STORAGES => [
+            $this->storage(['storage' => 'rpool', 'plugintype' => 'zfspool']),
+        ]]);
+
+        $this->assertSame('zfspool', $api->getStorages()[0]->type);
+    }
 }
