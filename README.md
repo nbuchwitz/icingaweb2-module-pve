@@ -44,8 +44,4 @@ This module borrows a lot from https://github.com/Icinga/icingaweb2-module-vsphe
 
 ## Contributing
 
-There are many ways to contribute to the Proxmox VE (PVE) module for Icinga Web 2 --
-whether it be sending patches, testing, reporting bugs, or reviewing and
-updating the documentation. Every contribution is appreciated!
-
-Please continue reading in the [contributing chapter](CONTRIBUTING.md).
+Patches, tests, bug reports and improvements of the documentation are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md).
