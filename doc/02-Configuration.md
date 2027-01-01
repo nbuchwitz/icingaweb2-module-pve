@@ -8,6 +8,7 @@ The module needs a Proxmox VE user with at least the following permissions:
 - `Pool.Audit`
 - `Sys.Audit`
 - `Datastore.Audit` (only for storages)
+- `SDN.Audit` (only for the bridges in `Host Networks`)
 - `VM.GuestAgent.Audit` (only for guest agent data, `VM.Monitor` on PVE 8 and older)
 
 ### Create an API token
@@ -17,7 +18,7 @@ An API token is the recommended way to log in:
 1. Create the role `IcingaImport` (on PVE 8 and older with `VM.Monitor` instead of `VM.GuestAgent.Audit`):
    ```
    pveum roleadd IcingaImport
-   pveum rolemod IcingaImport --privs VM.Audit,Pool.Audit,Sys.Audit,Datastore.Audit,VM.GuestAgent.Audit
+   pveum rolemod IcingaImport --privs VM.Audit,Pool.Audit,Sys.Audit,Datastore.Audit,SDN.Audit,VM.GuestAgent.Audit
    ```
 2. Create the user:
    ```
@@ -76,7 +77,7 @@ Imported fields (`*` marks optional ones):
 - Choose `Host Networks` in the `Object Type` list
 - Set the `Key column name` to `id`
 
-The import fails if a node is offline, so that a sync does not remove its interfaces.
+The import fails if a node is offline, so that a sync does not remove its interfaces. Bridges are missing without the permission `SDN.Audit`.
 
 Each row is one interface. Apart from `id` and `node`, the fields are those of the [PVE API](https://pve.proxmox.com/pve-docs/api-viewer/index.html#/nodes/{node}/network) and only present if set. The most important ones are:
 
