@@ -1,0 +1,22 @@
+{
+    "name": "nbuchwitz/icingaweb2-module-pve",
+    "description": "Proxmox VE import source for Icinga Director",
+    "license": "GPL-2.0-only",
+    "type": "project",
+    "homepage": "https://github.com/nbuchwitz/icingaweb2-module-pve",
+    "config": {
+        "platform": {
+            "php": "8.2"
+        }
+    },
+    "require-dev": {
+        "phpunit/phpunit": "^11.5",
+        "squizlabs/php_codesniffer": "^4.0"
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Icinga\\Module\\Pve\\": "library/Pve/",
+            "Icinga\\Module\\Pve\\Tests\\": "tests/"
+        }
+    }
+}
