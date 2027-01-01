@@ -81,7 +81,13 @@ class ImportSource extends ImportSourceHook
 
     public function listColumns()
     {
-        return array_keys((array)current($this->fetchData()));
+        // Not all objects have the same properties
+        $columns = [];
+        foreach ($this->fetchData() as $object) {
+            $columns += (array) $object;
+        }
+
+        return array_keys($columns);
     }
 
     /**
