@@ -70,6 +70,34 @@ The following fields are imported (fields marked with `*` are optional):
 | `cpu` | integer | Number of host cpu threads | `32` |
 | `memory` | integer | Amount of host memory in bytes | `135030501376` |
 
+### Node network interfaces (object type `Host Networks`)
+
+Create an import source and perform the basic configuration as described above.
+
+Additionall steps:
+
+- Choose `Host Networks` in the `Object Type` list
+- Set the `Key column name` to `id`
+
+The import fails if a node is offline, so that a sync does not remove its interfaces.
+
+Each row is one interface. Apart from `id` and `node`, the fields are those of the [PVE API](https://pve.proxmox.com/pve-docs/api-viewer/index.html#/nodes/{node}/network) and only present if set. The most important ones are:
+
+| name | type | description | example |
+|------|------|-------------|---------|
+| `id` | string | Unique identifier of the node / interface combination | `pve01/vmbr0` |
+| `node` | string | Name of the node | `pve01` |
+| `iface` | string | Name of the interface | `vmbr0` |
+| `type` | string | Type of the interface | `bridge` |
+| `cidr` \* | string | IPv4 address with prefix length | `192.168.42.10/24` |
+| `cidr6` \* | string | IPv6 address with prefix length | `2001:db8::10/64` |
+| `gateway` \* | string | IPv4 default gateway | `192.168.42.1` |
+| `bridge_ports` \* | string | Ports of the bridge, separated by space | `eno1 eno2` |
+| `bridge_vids` \* | string | VLANs allowed on a VLAN aware bridge | `2-4094` |
+| `slaves` \* | string | Interfaces of the bond, separated by space | `eno1 eno2` |
+| `vlan-id` \* | integer | VLAN tag | `42` |
+| `vlan-raw-device` \* | string | Raw device of the VLAN interface | `vmbr0` |
+
 ### Virtual Machines / LXC Container (object type `Virtual Machines`)
 
 Create an import source and perform the basic configuration as described above.
