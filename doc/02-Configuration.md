@@ -10,36 +10,41 @@ The module needs a Proxmox VE user with at least the following permissions:
 - `Datastore.Audit` (only for storages)
 - `VM.GuestAgent.Audit` (only for guest agent data, `VM.Monitor` on PVE 8 and older)
 
-For authentification either a API token or the users password can be used. It is **highly** recommended to use the API token though.
+### Create an API token
 
-### Create Proxmox API user example
+An API token is the recommended way to log in:
 
-```bash
-pveum roleadd role-icinga2proxmoxsync
-pveum rolemod role-icinga2proxmoxsync --privs VM.Audit,Pool.Audit,Sys.Audit,Datastore.Audit,VM.GuestAgent.Audit
-pveum useradd icinga2proxmoxsync@pve --comment "The ICINGA2 Proxmox import sync user"
-pveum user token add icinga2proxmoxsync@pve role-icinga2proxmoxsync
-pveum acl modify / --roles role-icinga2proxmoxsync --user 'icinga2proxmoxsync@pve'
-pveum acl modify / --roles role-icinga2proxmoxsync --tokens 'icinga2proxmoxsync@pve!role-icinga2proxmoxsync'
-```
+1. Create the role `IcingaImport` (on PVE 8 and older with `VM.Monitor` instead of `VM.GuestAgent.Audit`):
+   ```
+   pveum roleadd IcingaImport
+   pveum rolemod IcingaImport --privs VM.Audit,Pool.Audit,Sys.Audit,Datastore.Audit,VM.GuestAgent.Audit
+   ```
+2. Create the user:
+   ```
+   pveum useradd icinga@pve --comment "Icinga Director import"
+   ```
+3. Create an API token and save the secret (`value`), it is only shown once:
+   ```
+   pveum user token add icinga@pve director
+   ```
+4. Assign the role to the user and the token:
+   ```
+   pveum acl modify / --roles IcingaImport --users 'icinga@pve'
+   pveum acl modify / --roles IcingaImport --tokens 'icinga@pve!director'
+   ```
 
-Use `VM.Monitor` instead of `VM.GuestAgent.Audit` on PVE 8 and older.
+Both need the role. If permissions are missing, PVE returns empty or incomplete lists instead of an error.
 
-This should return a text table with the relevant information required for API token authentication:
+Use the following settings in the import source:
 
-```text
-┌──────────────┬────────────────────────────────────────────────┐
-│ key          │ value                                          │
-╞══════════════╪════════════════════════════════════════════════╡
-│ full-tokenid │ icinga2proxmoxsync@pve!role-icinga2proxmoxsync │
-├──────────────┼────────────────────────────────────────────────┤
-│ info         │ {"privsep":1}                                  │
-├──────────────┼────────────────────────────────────────────────┤
-│ value        │ aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee           │
-└──────────────┴────────────────────────────────────────────────┘
-```
+| setting | value |
+|---------|-------|
+| Realm | `Proxmox VE authentication server` |
+| Authentication Type | `API Token` |
+| Username | `icinga` (without the realm) |
+| API Token | `director=<SECRET>` |
 
-When setting up the import source in Director with the Authentication Type set to `Token`, the usernname would be `icinga2proxmoxsync` and the API token `role-icinga2proxmoxsync=aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee`.
+To use a password instead, set it with `pveum passwd icinga@pve`, assign the role only to the user and select `Password` as authentication type. Users with two-factor authentication need a token.
 
 ## Create an import source
 
