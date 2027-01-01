@@ -16,7 +16,7 @@ For example with this script:
 ICINGAWEB_MODULEPATH="/usr/share/icingaweb2/modules"
 REPO_URL="https://github.com/nbuchwitz/icingaweb2-module-pve"
 TARGET_DIR="${ICINGAWEB_MODULEPATH}/pve"
-MODULE_VERSION="0.2.0"
+MODULE_VERSION="0.3.0"
 URL="${REPO_URL}/archive/v${MODULE_VERSION}.tar.gz"
 install -d -m 0755 "${TARGET_DIR}"
 wget -q -O - "$URL" | tar xfz - -C "${TARGET_DIR}" --strip-components 1

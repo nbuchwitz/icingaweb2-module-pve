@@ -1,6 +1,6 @@
 Module: pve
 Name: PVE
-Version: 0.2.0
+Version: 0.3.0
 Requires:
   Modules: director (>=1.11.0)
 Description: Proxmox Virtual Environment (PVE) Import Source
