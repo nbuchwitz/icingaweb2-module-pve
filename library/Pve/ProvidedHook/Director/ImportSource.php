@@ -209,7 +209,7 @@ class ImportSource extends ImportSourceHook
             ),
             'required' => true,
             )
-        )->add;
+        );
 
         $form->addElement(
             'text',
@@ -276,7 +276,7 @@ class ImportSource extends ImportSourceHook
 
         if ($legacyAuth) {
             $form->addElement(
-                'password',
+                'storedPassword',
                 'password',
                 array(
                 'label' => $form->translate('Password'),
@@ -288,7 +288,7 @@ class ImportSource extends ImportSourceHook
             );
         } else {
             $form->addElement(
-                'text',
+                'storedPassword',
                 'token',
                 array(
                 'label' => $form->translate('API Token'),
