@@ -16,42 +16,42 @@ class Api
     /**
      * @var CurlLoader curl loader instance for API calls.
      */
-    private $_curl;
+    private $curl;
 
     /**
      * @var string hostname of the API server
      */
-    private $_host;
+    private $host;
 
     /**
      * @var integer port of the API server
      */
-    private $_port;
+    private $port;
 
     /**
      * @var string authentification realm
      */
-    private $_realm;
+    private $realm;
 
     /**
      * @var string username
      */
-    private $_user;
+    private $user;
 
     /**
      * @var int timestamp of last login
      */
-    private $_loginTimestamp = 0;
+    private $loginTimestamp = 0;
 
     /**
      * @var array login ticket
      */
-    private $_loginTicket;
+    private $loginTicket;
 
     /**
      * @var string api token for login
      */
-    private $_loginToken;
+    private $loginToken;
 
     /**
      * Api constructor.
@@ -63,10 +63,10 @@ class Api
      */
     public function __construct($host, $port, $realm, $user)
     {
-        $this->_host = $host;
-        $this->_port = $port;
-        $this->_realm = $realm;
-        $this->_user = $user;
+        $this->host = $host;
+        $this->port = $port;
+        $this->realm = $realm;
+        $this->user = $user;
     }
 
     /**
@@ -74,11 +74,11 @@ class Api
      */
     public function curl()
     {
-        if ($this->_curl === null) {
-            $this->_curl = new CurlLoader($this->host(), $this->port());
+        if ($this->curl === null) {
+            $this->curl = new CurlLoader($this->host(), $this->port());
         }
 
-        return $this->_curl;
+        return $this->curl;
     }
 
     /**
@@ -86,7 +86,7 @@ class Api
      */
     protected function host()
     {
-        return $this->_host;
+        return $this->host;
     }
 
     /**
@@ -94,7 +94,7 @@ class Api
      */
     protected function port()
     {
-        return $this->_port;
+        return $this->port;
     }
 
     /**
@@ -114,8 +114,8 @@ class Api
      */
     protected function hasValidTicket()
     {
-        if ($this->_loginTicket == null || $this->_loginTimestamp >= (time() + 7200)) {
-            $this->_loginTimestamp = null;
+        if ($this->loginTicket == null || $this->loginTimestamp >= (time() + 7200)) {
+            $this->loginTimestamp = null;
             $this->curl()->forgetCookie();
             return false;
         } else {
@@ -171,7 +171,6 @@ class Api
                 "type" => $storage["type"],
                 "capacity" => $storage["maxdisk"] ?? null,
             ];
-
         }
 
         // sort results by id in order to ensure that the import
@@ -259,91 +258,91 @@ class Api
 
             $interfaces = [];
             switch ($el['type']) {
-            case "qemu":
-                if ($config) {
-                    $vm = $vm + $this->getVmConfigData($el['node'], $el['id']);
-                }
+                case "qemu":
+                    if ($config) {
+                        $vm = $vm + $this->getVmConfigData($el['node'], $el['id']);
+                    }
 
-                if ($guestAgent) {
-                    $hasAgent = $this->hasQEMUGuestAgent($el['node'], $el['vmid']);
+                    if ($guestAgent) {
+                        $hasAgent = $this->hasQEMUGuestAgent($el['node'], $el['vmid']);
 
-                    if ($hasAgent) {
-                        $network = $this->getQemuGuestAgentCommand(
-                            $vm['vm_host'],
-                            $vm['vm_id'],
-                            'network-get-interfaces'
-                        );
+                        if ($hasAgent) {
+                            $network = $this->getQemuGuestAgentCommand(
+                                $vm['vm_host'],
+                                $vm['vm_id'],
+                                'network-get-interfaces'
+                            );
 
 
-                        foreach ($network as $row) {
-                            // skip loopback interface
-                            if (preg_match('/^(lo|Loopback).*/', $row['name'])) {
-                                continue;
-                            }
-
-                            $ipv4 = [];
-                            $ipv6 = [];
-                            $ips = $row['ip-addresses'] ?? array();
-                            foreach ($ips as $ip) {
-                                if ($ip['ip-address-type'] === 'ipv4') {
-                                    $ipv4[] = sprintf("%s/%s", $ip['ip-address'], $ip['prefix']);
-                                } else {
-                                    $ipv6[] = sprintf("%s/%s", $ip['ip-address'], $ip['prefix']);
+                            foreach ($network as $row) {
+                                // skip loopback interface
+                                if (preg_match('/^(lo|Loopback).*/', $row['name'])) {
+                                    continue;
                                 }
-                            }
 
-                            $interfaces[$row['name']] = [
+                                $ipv4 = [];
+                                $ipv6 = [];
+                                $ips = $row['ip-addresses'] ?? array();
+                                foreach ($ips as $ip) {
+                                    if ($ip['ip-address-type'] === 'ipv4') {
+                                        $ipv4[] = sprintf("%s/%s", $ip['ip-address'], $ip['prefix']);
+                                    } else {
+                                        $ipv6[] = sprintf("%s/%s", $ip['ip-address'], $ip['prefix']);
+                                    }
+                                }
+
+                                $interfaces[$row['name']] = [
                                 'hwaddr' => $row['hardware-address'] ?? "",
                                 'ipv4' => $ipv4,
                                 'ipv6' => $ipv6
-                            ];
+                                ];
+                            }
                         }
+
+                        $vm['guest_network'] = $interfaces;
+                        $vm['guest_agent'] = $hasAgent;
                     }
+                    break;
+                case "lxc":
+                    $url = sprintf("/nodes/%s/%s/config", $el['node'], $el['id']);
 
-                    $vm['guest_network'] = $interfaces;
-                    $vm['guest_agent'] = $hasAgent;
-                }
-                break;
-            case "lxc":
-                $url = sprintf("/nodes/%s/%s/config", $el['node'], $el['id']);
+                    // get network interfaces
 
-                // get network interfaces
+                    foreach ($this->get($url) as $key => $val) {
+                        if ($key == "description" and $config) {
+                            $vm['description'] = trim(stripslashes($val));
+                        } elseif (preg_match('/^net.*/', $key)) {
+                            $interface = ['ip' => [], 'ip6' => [], 'hwaddr' => 'N/A'];
 
-                foreach ($this->get($url) as $key => $val) {
-                    if ($key == "description" and $config) {
-                        $vm['description'] = trim(stripslashes($val));
-                    } elseif (preg_match('/^net.*/', $key)) {
-                        $interface = ['ip' => [], 'ip6' => [], 'hwaddr' => 'N/A'];
+                            // @todo: better way of doing this?
+                            foreach (explode(',', $val) as $part) {
+                                $elem = explode('=', $part);
 
-                        // @todo: better way of doing this?
-                        foreach (explode(',', $val) as $part) {
-                            $elem = explode('=', $part);
+                                // ignore interfaces with dynamic configuration
+                                if (in_array(
+                                    $elem['0'],
+                                    ['ip', 'ip6']
+                                ) && ($elem[1] === 'dhcp' || $elem[1] === 'auto')
+                                ) {
+                                    continue;
+                                }
 
-                            // ignore interfaces with dynamic configuration
-                            if (in_array(
-                                $elem['0'],
-                                ['ip', 'ip6']
-                            ) && ($elem[1] === 'dhcp' || $elem[1] === 'auto')
-                            ) {
+                                $interface[$elem[0]] = $elem[1];
+                            }
+
+                            // filter empty interfaces (eg. dynamic)
+                            if (empty($interface['ip']) && empty($interface['ip6'])) {
                                 continue;
                             }
 
-                            $interface[$elem[0]] = $elem[1];
-                        }
-
-                        // filter empty interfaces (eg. dynamic)
-                        if (empty($interface['ip']) && empty($interface['ip6'])) {
-                            continue;
-                        }
-
-                        $interfaces[$interface['name']] = [
+                            $interfaces[$interface['name']] = [
                             'hwaddr' => $interface['hwaddr'],
                             'ipv4' => $interface['ip'],
                             'ipv6' => $interface['ip6'],
-                        ];
+                            ];
+                        }
                     }
-                }
-                break;
+                    break;
             }
 
             ksort($interfaces, SORT_NATURAL);
@@ -378,17 +377,17 @@ class Api
 
     /**
      * Prepare request headers
-     * 
+     *
      * This will add the login token if present to the headers
      */
     private function getHeaders()
     {
         $headers = [];
 
-        if ($this->_loginToken) {
-            $headers["Authorization"] = "PVEAPIToken=" . $this->_user . "@" . $this->_realm . "!" . $this->_loginToken;
+        if ($this->loginToken) {
+            $headers["Authorization"] = "PVEAPIToken=" . $this->user . "@" . $this->realm . "!" . $this->loginToken;
         } else {
-            $headers["CSRFPreventionToken"] = $this->_loginTicket['CSRFPreventionToken'];
+            $headers["CSRFPreventionToken"] = $this->loginTicket['CSRFPreventionToken'];
         }
 
         return $headers;
@@ -406,7 +405,7 @@ class Api
 
     protected function request($method, $url, $body = array(), $additionalHeaders = array())
     {
-        if (!$this->_loginToken and !$this->hasValidTicket()) {
+        if (!$this->loginToken and !$this->hasValidTicket()) {
             return;
         }
 
@@ -414,10 +413,10 @@ class Api
 
         $url = $this->makeLocation() . $url;
         switch ($method) {
-        case "get":
-            return $this->curl()->get($url, $body, $headers)['data'];
-        case "post":
-            return $this->curl()->post($url, $body, $headers)['data'];
+            case "get":
+                return $this->curl()->get($url, $body, $headers)['data'];
+            case "post":
+                return $this->curl()->post($url, $body, $headers)['data'];
         }
     }
 
@@ -426,7 +425,7 @@ class Api
      */
     public function loginWithToken($token)
     {
-        $this->_loginToken = $token;
+        $this->loginToken = $token;
     }
 
     /**
@@ -442,8 +441,8 @@ class Api
 
         $body = http_build_query(
             [
-                "realm" => $this->_realm,
-                "username" => $this->_user,
+                "realm" => $this->realm,
+                "username" => $this->user,
                 "password" => $password
             ]
         );
@@ -453,10 +452,10 @@ class Api
         unset($body);
 
         if (isset($result['data'])) {
-            $this->_loginTimestamp = time();
-            $this->_loginTicket = $result['data'];
+            $this->loginTimestamp = time();
+            $this->loginTicket = $result['data'];
 
-            $this->curl()->addCookie("PVEAuthCookie", $this->_loginTicket['ticket']);
+            $this->curl()->addCookie("PVEAuthCookie", $this->loginTicket['ticket']);
         }
     }
 
@@ -465,8 +464,8 @@ class Api
      */
     public function logout()
     {
-        $this->_loginTimestamp = null;
-        $this->_loginTicket = null;
+        $this->loginTimestamp = null;
+        $this->loginTicket = null;
         $this->curl()->forgetCookie();
     }
 }
