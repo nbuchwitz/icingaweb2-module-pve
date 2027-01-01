@@ -148,7 +148,7 @@ class Api
     {
         $storages = [];
 
-        $data = $this->get("/cluster/resources/?type=storage");
+        $data = $this->get("/cluster/resources?type=storage");
         foreach ($data as $storage) {
             if ($node) {
                 if ($node != $storage["node"]) {
