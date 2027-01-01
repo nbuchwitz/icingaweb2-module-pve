@@ -181,25 +181,14 @@ class Api
         return $storages;
     }
 
-    private function getPoolDetails($id)
-    {
-        $data = $this->get("/pools/" . $id);
-
-        return $data ?? [];
-    }
-
-    public function getPools($fetchDetails = true)
+    public function getPools()
     {
         $pools = [];
         foreach ($this->get("/pools") as $pl) {
-            $pool = ['pool_id' => $pl['poolid']];
-
-            if ($fetchDetails) {
-                $details = $this->getPoolDetails($pl['poolid']);
-                $pool["comment"] = $details["comment"] ?? "";
-            }
-
-            $pools[] = (object) $pool;
+            $pools[] = (object) [
+                "pool_id" => $pl['poolid'],
+                "comment" => $pl['comment'] ?? "",
+            ];
         }
 
         // to prevent false positive change checks, ensure import values are sorted

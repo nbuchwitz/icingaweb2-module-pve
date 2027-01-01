@@ -115,4 +115,17 @@ class ApiTest extends TestCase
         $this->assertFalse($vm->guest_agent);
         $this->assertSame([], $vm->guest_network);
     }
+
+    public function testNestedPools()
+    {
+        $api = new FakeApi(['get /pools' => [
+            ['poolid' => 'web/internal', 'comment' => 'Intranet'],
+            ['poolid' => 'web'],
+        ]]);
+
+        $this->assertEquals([
+            (object) ['pool_id' => 'web', 'comment' => ''],
+            (object) ['pool_id' => 'web/internal', 'comment' => 'Intranet'],
+        ], $api->getPools());
+    }
 }
