@@ -19,7 +19,7 @@ class ImportSource extends ImportSourceHook
     protected $api;
 
     /**
-     * Default authentification type. For now this is legacy, but will be changed to token in the future.
+     * Fallback for import sources saved without an authentication type
      *
      * @var string
      * */
@@ -230,22 +230,26 @@ class ImportSource extends ImportSourceHook
         );
 
 
+        $authType = $form->getSentOrObjectSetting('auth_type');
+        if (! $authType) {
+            $authType = $form->getSentOrObjectSetting('username') ? self::$defaultAuthType : 'token';
+        }
+
         $form->addElement(
             'select',
             'auth_type',
             [
-            'label' => $form->translate('Authentification Type'),
-            'description' => $form->translate(
-                'Authentification type can be either token based or legacy password'
-            ),
-            'multiOptions' => $form->optionalEnum(
-                [
-                'token' => 'Token',
-                'legacy' => 'Password',
-                ]
-            ),
-            'class' => 'autosubmit',
-            'required' => true,
+                'label' => $form->translate('Authentication Type'),
+                'description' => $form->translate(
+                    'A token can have fewer permissions than the user and can be revoked separately'
+                ),
+                'multiOptions' => [
+                    'token' => $form->translate('API Token (recommended)'),
+                    'legacy' => $form->translate('Password'),
+                ],
+                'class' => 'autosubmit',
+                'value' => $authType,
+                'required' => true,
             ]
         );
 
@@ -277,9 +281,7 @@ class ImportSource extends ImportSourceHook
             )
         );
 
-        $legacyAuth = ($form->getSentOrObjectSetting('auth_type', self::$defaultAuthType) === 'legacy');
-
-        if ($legacyAuth) {
+        if ($authType === 'legacy') {
             $form->addElement(
                 'storedPassword',
                 'password',
@@ -298,7 +300,7 @@ class ImportSource extends ImportSourceHook
                 array(
                 'label' => $form->translate('API Token'),
                 'description' => $form->translate(
-                    'API token for the given user'
+                    'API token for the given user (format: TOKEN_ID=TOKEN_SECRET)'
                 ),
                 'required' => true,
                 )
