@@ -7,8 +7,8 @@ The module needs a Proxmox VE user with at least the following permissions:
 - `VM.Audit`
 - `Pool.Audit`
 - `Sys.Audit`
-
-> **Note**: If the values from QEMU guest agent should be fetch too, additionally the permission `VM.Monitor` is required.
+- `Datastore.Audit` (only for storages)
+- `VM.GuestAgent.Audit` (only for guest agent data, `VM.Monitor` on PVE 8 and older)
 
 For authentification either a API token or the users password can be used. It is **highly** recommended to use the API token though.
 
@@ -16,12 +16,14 @@ For authentification either a API token or the users password can be used. It is
 
 ```bash
 pveum roleadd role-icinga2proxmoxsync
-pveum rolemod role-icinga2proxmoxsync --privs VM.Audit,Pool.Audit,Sys.Audit,VM.Monitor
+pveum rolemod role-icinga2proxmoxsync --privs VM.Audit,Pool.Audit,Sys.Audit,Datastore.Audit,VM.GuestAgent.Audit
 pveum useradd icinga2proxmoxsync@pve --comment "The ICINGA2 Proxmox import sync user"
 pveum user token add icinga2proxmoxsync@pve role-icinga2proxmoxsync
 pveum acl modify / --roles role-icinga2proxmoxsync --user 'icinga2proxmoxsync@pve'
 pveum acl modify / --roles role-icinga2proxmoxsync --tokens 'icinga2proxmoxsync@pve!role-icinga2proxmoxsync'
 ```
+
+Use `VM.Monitor` instead of `VM.GuestAgent.Audit` on PVE 8 and older.
 
 This should return a text table with the relevant information required for API token authentication:
 
@@ -117,7 +119,8 @@ The following fields are imported (fields marked with `*` are optional):
 | `vm_type` | string | `qemu` if VM or `lxc` if container | `Web servers` |
 | `vm_host` | string | Name of the PVE node where the virtual machine / lxc container is running | `pve10` |
 | `hardware_cpu` | integer | number of assigned cpu cores | `4` |
-| `hardware_memory` | integer | amount of assigned memory in megabytes | `32768` |
+| `hardware_memory` | integer | amount of assigned memory in bytes | `34359738368` |
+| `tags` | string | Tags, separated by semicolon (empty if none) | `web;production` |
 | `guest_network` \* | object | MAC address and ip addresses (IPv4 and IPv6). On virtual machines this field is only populated if the qemu guest agent is running and the import source has set the configuration option `Fetch Guest Agent data` to `yes` (needs additional request, thus might be slow in larger environments) | <pre>{<br />&emsp;ens18: {<br />&emsp;&emsp;hwaddr: "aa:bb:cc:dd:ee:ff",<br />&emsp;&emsp;ipv4: [<br />&emsp;&emsp;&emsp;"192.168.42.42/24"<br />&emsp;&emsp;],<br />&emsp;&emsp;ipv6: [<br />&emsp;&emsp;&emsp;"fe80::5c11:45ff:fe05:2ca3/64"<br />&emsp;&emsp;]<br />&emsp;}<br />}</pre> |
 | `vm_ha` \* | bool | Is the VM or container managed by the high availability service. This field is only present if the import source has set the configuration option `Fetch VM HA state` to `yes` (needs additional request, thus might be slow in larger environments). | `true` |
 | `description` \* | string | Optional description field of the VM or container. This field is only present if the import source has set the configuration option `Fetch VM config` to `yes` (needs additional request, thus might be slow in larger environments). | `Web server for customer ACME corp.` |
@@ -130,7 +133,7 @@ Create an import source and perform the basic configuration as described above.
 Additionall steps:
 
 - Choose `Storages` in the `Object Type` list
-- Set the `Key column name` (usually `storage_id` for a resource pool)
+- Set the `Key column name` (usually `storage_id` for a storage)
 
 The following fields are imported (fields marked with `*` are optional):
 
@@ -139,7 +142,7 @@ The following fields are imported (fields marked with `*` are optional):
 | `storage_id` | string | Unqiue identifier of the storage node / node combiniation | `pve10/rpool` |
 | `node` | string | Name of the node, where storage is located | `pve10` |
 | `name` | string | Name of the storage node (matches display value as in PVE UI) | `rpool` |
-| `capacity` | integer | Capacity of the storage in bytes | `8057125208064` |
+| `capacity` | integer | Capacity of the storage in bytes (empty if the storage is not available) | `8057125208064` |
 | `content` | list | Allowed content for this storage. Values are separated by comma (split with a modifier) | `rootdir,images,iso,vztmpl,backup` |
 | `shared` | bool | Indicates if a pool is shared across the cluster (`true` when field `nodes` is empty) | - |
 | `type` | string | storage type | `zfspool` |

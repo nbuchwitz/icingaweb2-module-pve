@@ -145,7 +145,7 @@ class ImportSource extends ImportSourceHook
                 [
                 'label' => $form->translate('Fetch Guest Agent data'),
                 'description' => $form->translate(
-                    'Fetch additional data from the QEMU guest agent (additional user permissions needed: VM.Monitor)'
+                    'Fetch additional data from the QEMU guest agent. Needs the permission VM.GuestAgent.Audit (VM.Monitor on PVE 8 and older).'
                 ),
                 ],
                 'n'
