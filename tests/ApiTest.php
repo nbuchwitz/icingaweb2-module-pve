@@ -144,7 +144,7 @@ class ApiTest extends TestCase
 
         $this->assertSame('Web server', $vm->description);
         $this->assertSame('debian', $vm->os_type);
-        $this->assertSame('192.0.2.2/24', $vm->guest_network['eth0']['ipv4']);
+        $this->assertSame(['192.0.2.2/24'], $vm->guest_network['eth0']['ipv4']);
     }
 
     public function testNodeNetworks()
@@ -223,7 +223,7 @@ class ApiTest extends TestCase
         ]);
 
         $this->assertSame([
-            'eth0' => ['hwaddr' => 'AA:BB', 'ipv4' => [], 'ipv6' => '2001:db8::2/64'],
+            'eth0' => ['hwaddr' => 'AA:BB', 'ipv4' => [], 'ipv6' => ['2001:db8::2/64']],
         ], $api->getVMs()[0]->guest_network);
     }
 }

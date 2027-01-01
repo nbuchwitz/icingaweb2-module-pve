@@ -264,12 +264,11 @@ class Api
                             foreach (explode(',', $val) as $part) {
                                 $elem = explode('=', $part);
 
-                                // ignore addresses which are not in the config
-                                if (in_array(
-                                    $elem['0'],
-                                    ['ip', 'ip6']
-                                ) && in_array($elem[1], ['dhcp', 'auto', 'manual'])
-                                ) {
+                                if (in_array($elem[0], ['ip', 'ip6'])) {
+                                    // ignore addresses which are not in the config
+                                    if (! in_array($elem[1], ['dhcp', 'auto', 'manual'])) {
+                                        $interface[$elem[0]] = [$elem[1]];
+                                    }
                                     continue;
                                 }
 
