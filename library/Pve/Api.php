@@ -125,9 +125,8 @@ class Api
 
     protected function getQemuGuestAgentCommand($node, $vmid, $command)
     {
-        $url = sprintf("/nodes/%s/qemu/%s/agent", $node, $vmid);
-        $body = "command=" . urlencode($command);
-        $data = $this->post($url, $body);
+        // The generic POST endpoint needs VM.GuestAgent.Unrestricted on PVE 9, this one only VM.GuestAgent.Audit
+        $data = $this->get(sprintf("/nodes/%s/qemu/%s/agent/%s", $node, $vmid, $command));
 
         if (isset($data['result']) && !isset($data['result']['error'])) {
             return $data['result'];

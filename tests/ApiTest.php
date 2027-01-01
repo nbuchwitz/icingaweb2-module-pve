@@ -85,4 +85,34 @@ class ApiTest extends TestCase
 
         $this->assertSame('zfspool', $api->getStorages()[0]->type);
     }
+
+    public function testGuestAgentNetwork()
+    {
+        $api = new FakeApi([
+            self::VMS => [$this->vm()],
+            'get /nodes/pve1/qemu/100/agent/info' => ['result' => ['version' => '9.0']],
+            'get /nodes/pve1/qemu/100/agent/network-get-interfaces' => ['result' => [
+                ['name' => 'lo'],
+                ['name' => 'ens18', 'hardware-address' => 'aa:bb', 'ip-addresses' => [
+                    ['ip-address-type' => 'ipv4', 'ip-address' => '192.0.2.1', 'prefix' => 24],
+                    ['ip-address-type' => 'ipv6', 'ip-address' => '2001:db8::1', 'prefix' => 64],
+                ]],
+            ]],
+        ]);
+
+        $vm = $api->getVMs(true)[0];
+
+        $this->assertTrue($vm->guest_agent);
+        $this->assertSame([
+            'ens18' => ['hwaddr' => 'aa:bb', 'ipv4' => ['192.0.2.1/24'], 'ipv6' => ['2001:db8::1/64']],
+        ], $vm->guest_network);
+    }
+
+    public function testGuestAgentNotAvailable()
+    {
+        $vm = (new FakeApi([self::VMS => [$this->vm()]]))->getVMs(true)[0];
+
+        $this->assertFalse($vm->guest_agent);
+        $this->assertSame([], $vm->guest_network);
+    }
 }
