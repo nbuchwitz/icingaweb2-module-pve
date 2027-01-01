@@ -12,7 +12,9 @@
 
 ## About
 
-This module allows you to easly monitor your [Proxmox VE](https://www.proxmox.com) (PVE) hosts and VMs, by providing an Icinga Director import source and check commands.
+This module provides an Icinga Director import source for the hosts, VMs, containers, storages and resource pools of your [Proxmox VE](https://www.proxmox.com) (PVE) cluster.
+
+The check plugin and its command definitions are part of [check_pve](https://github.com/nbuchwitz/check_pve).
 
 ![PVE Import settings](doc/screenshot/settings.png)
 ![Import source preview](doc/screenshot/preview.png)
@@ -32,8 +34,9 @@ Join the [Icinga community channels](https://www.icinga.com/community/get-involv
 
 ## Requirements
 
-- [Icinga Web 2](https://www.icinga.com/products/icinga-web-2/) (>= 2.4.1)
-- [Icinga Director](https://github.com/icinga/icingaweb2-module-director) (>= 1.3.0)
+- [Icinga Web 2](https://www.icinga.com/products/icinga-web-2/) (>= 2.13)
+- [Icinga Director](https://github.com/icinga/icingaweb2-module-director) (>= 1.11)
+- PHP (>= 8.2) with the `curl` extension
 
 ## Thanks
 
