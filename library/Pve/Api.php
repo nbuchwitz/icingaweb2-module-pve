@@ -2,6 +2,8 @@
 
 namespace Icinga\Module\Pve;
 
+use RuntimeException;
+
 /**
  * Fetches the data for the import source from the Proxmox VE API
  *
@@ -111,7 +113,7 @@ class Api
     {
         $storages = [];
 
-        $data = $this->get("/cluster/resources?type=storage");
+        $data = $this->fetch("/cluster/resources?type=storage");
         foreach ($data as $storage) {
             if ($node) {
                 if ($node != $storage["node"]) {
@@ -144,7 +146,7 @@ class Api
     public function getPools()
     {
         $pools = [];
-        foreach ($this->get("/pools") as $pl) {
+        foreach ($this->fetch("/pools") as $pl) {
             $pools[] = (object) [
                 "pool_id" => $pl['poolid'],
                 "comment" => $pl['comment'] ?? "",
@@ -160,7 +162,7 @@ class Api
     private function getVmConfigData($host, $vmid)
     {
         $url = sprintf("/nodes/%s/%s/config", $host, $vmid);
-        $config = $this->get($url);
+        $config = $this->fetch($url);
 
         return array(
             "description" => trim(stripslashes($config['description'] ?? "")),
@@ -172,7 +174,7 @@ class Api
     {
         $vms = [];
 
-        foreach ($this->get("/cluster/resources?type=vm") as $el) {
+        foreach ($this->fetch("/cluster/resources?type=vm") as $el) {
             if (($el['template'] ?? 0) === 1) {
                 continue;
             }
@@ -198,7 +200,7 @@ class Api
 
             if ($ha) {
                 $url = sprintf("/nodes/%s/%s/status/current", $el['node'], $el['id']);
-                $status = $this->get($url);
+                $status = $this->fetch($url);
                 $vm['vm_ha'] = $status['ha']['managed'] === 1;
             }
 
@@ -251,7 +253,7 @@ class Api
                 case "lxc":
                     $url = sprintf("/nodes/%s/%s/config", $el['node'], $el['id']);
 
-                    foreach ($this->get($url) as $key => $val) {
+                    foreach ($this->fetch($url) as $key => $val) {
                         if ($key == "description" and $config) {
                             $vm['description'] = trim(stripslashes($val));
                         } elseif ($key == "ostype" and $config) {
@@ -301,7 +303,7 @@ class Api
     {
         $nodes = [];
 
-        foreach ($this->get("/nodes") as $el) {
+        foreach ($this->fetch("/nodes") as $el) {
             $node = [
                 "name" => $el['node'],
                 // missing if the node is offline
@@ -327,8 +329,12 @@ class Api
     {
         $interfaces = [];
 
-        foreach ($this->get("/nodes") as $node) {
-            foreach ($this->get(sprintf("/nodes/%s/network", $node['node'])) as $el) {
+        foreach ($this->fetch("/nodes") as $node) {
+            if (($node['status'] ?? null) === 'offline') {
+                throw new RuntimeException(sprintf('Node %s is offline', $node['node']));
+            }
+
+            foreach ($this->fetch(sprintf("/nodes/%s/network", $node['node'])) as $el) {
                 $interfaces[] = (object) ([
                     "id" => $node['node'] . "/" . $el['iface'],
                     "node" => $node['node'],
@@ -353,6 +359,21 @@ class Api
         }
 
         return $headers;
+    }
+
+    /**
+     * Get data which is required for the import
+     *
+     * CurlLoader ignores HTTP 500, as PVE returns it for a guest agent which is not running.
+     */
+    private function fetch($url)
+    {
+        $data = $this->get($url);
+        if (! is_array($data)) {
+            throw new RuntimeException("PVE returned no data for $url");
+        }
+
+        return $data;
     }
 
     protected function get($url, $body = array())
