@@ -180,4 +180,20 @@ class ApiTest extends TestCase
         $this->expectException(\Exception::class);
         $api->getNodeNetworks();
     }
+
+    public function testContainerInterfacesWithoutStaticAddress()
+    {
+        $api = new FakeApi([
+            self::VMS => [$this->vm(['id' => 'lxc/101', 'vmid' => 101, 'type' => 'lxc'])],
+            'get /nodes/pve1/lxc/101/config' => [
+                'net0' => 'name=eth0,bridge=vmbr0,hwaddr=AA:BB,ip=manual,ip6=2001:db8::2/64,type=veth',
+                'net1' => 'name=eth1,bridge=vmbr0,hwaddr=AA:CC,ip=manual,ip6=manual,type=veth',
+                'net2' => 'name=eth2,bridge=vmbr0,hwaddr=AA:DD,ip=dhcp,ip6=auto,type=veth',
+            ],
+        ]);
+
+        $this->assertSame([
+            'eth0' => ['hwaddr' => 'AA:BB', 'ipv4' => [], 'ipv6' => '2001:db8::2/64'],
+        ], $api->getVMs()[0]->guest_network);
+    }
 }
