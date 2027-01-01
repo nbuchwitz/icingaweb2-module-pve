@@ -6,7 +6,6 @@ use Icinga\Module\Director\Hook\ImportSourceHook;
 use Icinga\Module\Director\Web\Form\QuickForm;
 use Icinga\Module\Pve\Api;
 
-
 /**
  * Class ImportSource
  *
@@ -15,7 +14,7 @@ use Icinga\Module\Pve\Api;
 class ImportSource extends ImportSourceHook
 {
     /**
-     * @var Api 
+     * @var Api
      */
     protected $api;
 
@@ -53,26 +52,26 @@ class ImportSource extends ImportSourceHook
         }
        
         switch ($this->getSetting("object_type")) {
-        case "VirtualMachine":
-            $fetchGuestAgent = $this->getSetting('vm_guest_agent') === 'y';
-            $fetchConfig = $this->getSetting('vm_config') === 'y';
-            $fetchHaState = $this->getSetting('vm_ha') === 'y';
+            case "VirtualMachine":
+                $fetchGuestAgent = $this->getSetting('vm_guest_agent') === 'y';
+                $fetchConfig = $this->getSetting('vm_config') === 'y';
+                $fetchHaState = $this->getSetting('vm_ha') === 'y';
 
-            $data = $api->getVMs($fetchGuestAgent, $fetchConfig, $fetchHaState);
+                $data = $api->getVMs($fetchGuestAgent, $fetchConfig, $fetchHaState);
 
-            break;
-        case "HostSystem":
-            $data = $api->getNodes();
+                break;
+            case "HostSystem":
+                $data = $api->getNodes();
 
-            break;
-        case "Pools":
-            $data = $api->getPools();
+                break;
+            case "Pools":
+                $data = $api->getPools();
 
-            break;
+                break;
 
-        case "Storage":
-            $data = $api->getStorages();
-            break;
+            case "Storage":
+                $data = $api->getStorages();
+                break;
         }
 
         $api->logout();
@@ -106,7 +105,9 @@ class ImportSource extends ImportSourceHook
         }
 
         $form->addElement(
-            'select', 'object_type', [
+            'select',
+            'object_type',
+            [
             'label' => $form->translate('Object Type'),
             'description' => $form->translate(
                 'The managed PVE object type this Import Source should fetch'
@@ -128,54 +129,71 @@ class ImportSource extends ImportSourceHook
 
         if ($vm) {
             static::addBoolean(
-                $form, 'vm_guest_agent', [
+                $form,
+                'vm_guest_agent',
+                [
                 'label' => $form->translate('Fetch Guest Agent data'),
                 'description' => $form->translate(
                     'Fetch additional data from the QEMU guest agent (additional user permissions needed: VM.Monitor)'
                 ),
-                ], 'n'
+                ],
+                'n'
             );
 
             static::addBoolean(
-                $form, 'vm_ha', [
+                $form,
+                'vm_ha',
+                [
                 'label' => $form->translate('Fetch VM HA state'),
                 'description' => $form->translate(
                     'Fetch VM HA state. This will result in an additional query for each VM, thus can be slow for larger environments.'
                 ),
-                ], 'n'
+                ],
+                'n'
             );
 
             static::addBoolean(
-                $form, 'vm_config', [
+                $form,
+                'vm_config',
+                [
                 'label' => $form->translate('Fetch VM configuration'),
                 'description' => $form->translate(
                     'Fetch VM configuration for additional data (eg. descript or ostype). This will result in an additional query for each VM, thus can be slow for larger environments.'
                 ),
-                ], 'n'
+                ],
+                'n'
             );
         }
 
         static::addBoolean(
-            $form, 'ssl_verify_peer', [
+            $form,
+            'ssl_verify_peer',
+            [
             'label' => $form->translate('Verify Peer'),
             'description' => $form->translate(
                 'Whether we should check that our peer\'s certificate has'
                 . ' been signed by a trusted CA. This is strongly recommended.'
             )
-            ], 'y'
+            ],
+            'y'
         );
         static::addBoolean(
-            $form, 'ssl_verify_host', array(
+            $form,
+            'ssl_verify_host',
+            array(
             'label' => $form->translate('Verify Host'),
             'description' => $form->translate(
                 'Whether we should check that the certificate matches the'
                 . 'configured host'
             )
-            ), 'y'
+            ),
+            'y'
         );
 
         $form->addElement(
-            'text', 'host', array(
+            'text',
+            'host',
+            array(
             'label' => $form->translate('PVE host'),
             'description' => $form->translate(
                 'In most cases you want to use a fully qualified domain name (and should'
@@ -188,7 +206,9 @@ class ImportSource extends ImportSourceHook
         )->add;
 
         $form->addElement(
-            'text', 'port', array(
+            'text',
+            'port',
+            array(
             'label' => $form->translate('PVE port'),
             'description' => $form->translate(
                 'Default port is 8006'
@@ -200,7 +220,9 @@ class ImportSource extends ImportSourceHook
 
 
         $form->addElement(
-            'select', 'auth_type', [
+            'select',
+            'auth_type',
+            [
             'label' => $form->translate('Authentification Type'),
             'description' => $form->translate(
                 'Authentification type can be either token based or legacy password'
@@ -217,7 +239,9 @@ class ImportSource extends ImportSourceHook
         );
 
         $form->addElement(
-            'select', 'realm', [
+            'select',
+            'realm',
+            [
             'label' => $form->translate('Realm'),
             'multiOptions' => [
                 'pam' => $form->translate('Linux PAM standard authentication'),
@@ -231,7 +255,9 @@ class ImportSource extends ImportSourceHook
 
 
         $form->addElement(
-            'text', 'username', array(
+            'text',
+            'username',
+            array(
             'label' => $form->translate('Username'),
             'description' => $form->translate(
                 'Will be used for API authentication against your PVE host'
@@ -244,7 +270,9 @@ class ImportSource extends ImportSourceHook
 
         if ($legacyAuth) {
             $form->addElement(
-                'password', 'password', array(
+                'password',
+                'password',
+                array(
                 'label' => $form->translate('Password'),
                 'description' => $form->translate(
                     'Password for the given user'
@@ -254,7 +282,9 @@ class ImportSource extends ImportSourceHook
             );
         } else {
             $form->addElement(
-                'text', 'token', array(
+                'text',
+                'token',
+                array(
                 'label' => $form->translate('API Token'),
                 'description' => $form->translate(
                     'API token for the given user'
@@ -309,7 +339,9 @@ class ImportSource extends ImportSourceHook
     protected static function optionalBoolean($form, $key, $label, $description)
     {
         return static::addBoolean(
-            $form, $key, array(
+            $form,
+            $key,
+            array(
             'label' => $label,
             'description' => $description
             )
