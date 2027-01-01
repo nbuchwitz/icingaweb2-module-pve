@@ -2,11 +2,9 @@
 
 ## Requirements
 
-* Icinga Web 2 (&gt;= 2.4.1)
-* Icinga Director (&gt;= 1.30)
-* PHP (&gt;= 5.4 or 7.x)
-
-The Icinga Web 2 `monitoring` module needs to be configured and enabled.
+* Icinga Web 2 (&gt;= 2.13)
+* Icinga Director (&gt;= 1.11)
+* PHP (&gt;= 8.2) with the `curl` extension
 
 ## Installation from .tar.gz
 
