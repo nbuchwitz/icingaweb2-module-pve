@@ -314,7 +314,7 @@ class Api
                                 if (in_array(
                                     $elem['0'],
                                     ['ip', 'ip6']
-                                ) && ($elem[1] === 'dhcp' || $elem[1] === 'auto')
+                                ) && in_array($elem[1], ['dhcp', 'auto', 'manual'])
                                 ) {
                                     continue;
                                 }
