@@ -4,70 +4,39 @@ namespace Icinga\Module\Pve;
 
 use Exception;
 
-/**
- * Class CurlLoader
- *
- * This class fires all our SOAP requests and fetches WSDL files. This has been
- * implemented for debug reasons and to be able to work with various kinds of
- * HTTP or SOCKS proxies
- */
 class CurlLoader
 {
-    /**
-     * @var resource curl instance
-     */
+    /** @var resource */
     private $curl;
 
-    /**
-     * @var string hostname
-     */
+    /** @var string */
     private $host;
 
-    /**
-     * @var int port
-     */
+    /** @var int */
     private $port;
 
-    /**
-     * @var string username
-     */
+    /** @var string */
     private $user;
 
-    /**
-     * @var string password
-     */
+    /** @var string */
     private $pass;
 
-    /**
-     * @var bool verify CA cert
-     */
+    /** @var bool */
     private $verifySslPeer = true;
 
-    /**
-     * @var bool verify hostname
-     */
+    /** @var bool */
     private $verifySslHost = true;
 
-    /**
-     * @var bool
-     */
+    /** @var bool */
     private $persistCookies = false;
 
-    /**
-     * @var string
-     */
+    /** @var string */
     private $cookieFile;
 
-    /**
-     * @var array list of cookies
-     */
+    /** @var array */
     private $cookies = array();
 
     /**
-     * CurlLoader constructor.
-     *
-     * Please note that only the host and port is required.
-     *
      * @param string  $host
      * @param integer $port
      * @param string  $user
@@ -115,9 +84,6 @@ class CurlLoader
         return !empty($this->cookies);
     }
 
-    /**
-     * Discard our Cookie
-     */
     public function forgetCookie()
     {
         $this->cookies = array();
@@ -245,9 +211,7 @@ class CurlLoader
     }
 
     /**
-     * Internal callback method, should not be used directly
-     *
-     * Returns the number of processed bytes and handles eventual Cookies
+     * Callback for curl, which stores the cookies and has to return the number of processed bytes
      *
      * @param  $curl
      * @param  $header
