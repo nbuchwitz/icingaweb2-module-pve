@@ -175,10 +175,40 @@ class ApiTest extends TestCase
 
     public function testNodeNetworksFailIfNodeIsOffline()
     {
-        $api = new FakeApi(['get /nodes' => [['node' => 'pve1', 'status' => 'offline']]]);
+        $api = new FakeApi([
+            'get /nodes' => [['node' => 'pve1', 'status' => 'offline']],
+            'get /nodes/pve1/network' => [],
+        ]);
 
-        $this->expectException(\Exception::class);
+        $this->expectExceptionMessage('Node pve1 is offline');
         $api->getNodeNetworks();
+    }
+
+    public function testImportsFailWithoutData()
+    {
+        // data is null for HTTP 500
+        $calls = [
+            [['get /nodes' => null], 'getNodes', []],
+            [['get /nodes' => [['node' => 'pve1']], 'get /nodes/pve1/network' => null], 'getNodeNetworks', []],
+            [['get /pools' => null], 'getPools', []],
+            [[self::STORAGES => null], 'getStorages', []],
+            [[self::VMS => null], 'getVMs', []],
+            [[self::VMS => [$this->vm()], 'get /nodes/pve1/qemu/100/config' => null], 'getVMs', [false, true]],
+            [
+                [self::VMS => [$this->vm()], 'get /nodes/pve1/qemu/100/status/current' => null],
+                'getVMs',
+                [false, false, true],
+            ],
+        ];
+
+        foreach ($calls as [$responses, $method, $arguments]) {
+            try {
+                (new FakeApi($responses))->$method(...$arguments);
+                $this->fail("$method did not fail");
+            } catch (\RuntimeException $e) {
+                $this->assertStringStartsWith('PVE returned no data for ', $e->getMessage());
+            }
+        }
     }
 
     public function testContainerInterfacesWithoutStaticAddress()
