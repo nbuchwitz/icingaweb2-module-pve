@@ -6,7 +6,7 @@ use PHPUnit\Framework\TestCase;
 
 class ApiTest extends TestCase
 {
-    private const STORAGES = 'get /cluster/resources/?type=storage';
+    private const STORAGES = 'get /cluster/resources?type=storage';
     private const VMS = 'get /cluster/resources?type=vm';
 
     private function storage(array $values): array
