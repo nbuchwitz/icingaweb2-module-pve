@@ -64,6 +64,10 @@ class ImportSource extends ImportSourceHook
                 $data = $api->getNodes();
 
                 break;
+            case "NodeNetwork":
+                $data = $api->getNodeNetworks();
+
+                break;
             case "Pools":
                 $data = $api->getPools();
 
@@ -122,6 +126,7 @@ class ImportSource extends ImportSourceHook
                 [
                 'VirtualMachine' => 'Virtual Machines',
                 'HostSystem' => 'Host Systems',
+                'NodeNetwork' => 'Host Networks',
                 'Storage' => 'Storages',
                 'Pools' => 'Pools',
                 ]

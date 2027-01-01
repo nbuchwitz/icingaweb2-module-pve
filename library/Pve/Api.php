@@ -369,6 +369,31 @@ class Api
     }
 
     /**
+     * Network interfaces of all nodes, as returned by PVE
+     *
+     * Fails if a node is offline. Without its interfaces, a sync could remove them.
+     */
+    public function getNodeNetworks()
+    {
+        $interfaces = [];
+
+        foreach ($this->get("/nodes") as $node) {
+            foreach ($this->get(sprintf("/nodes/%s/network", $node['node'])) as $el) {
+                $interfaces[] = (object) ([
+                    "id" => $node['node'] . "/" . $el['iface'],
+                    "node" => $node['node'],
+                ] + $el);
+            }
+        }
+
+        // to prevent false positive change checks, ensure import values are sorted
+        $id = array_column($interfaces, 'id');
+        array_multisort($id, SORT_ASC, $interfaces);
+
+        return $interfaces;
+    }
+
+    /**
      * Prepare request headers
      *
      * This will add the login token if present to the headers

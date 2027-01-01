@@ -146,4 +146,38 @@ class ApiTest extends TestCase
         $this->assertSame('debian', $vm->os_type);
         $this->assertSame('192.0.2.2/24', $vm->guest_network['eth0']['ipv4']);
     }
+
+    public function testNodeNetworks()
+    {
+        $api = new FakeApi([
+            'get /nodes' => [['node' => 'pve2'], ['node' => 'pve1']],
+            'get /nodes/pve1/network' => [
+                ['iface' => 'vmbr0', 'type' => 'bridge', 'bridge_ports' => 'eno1'],
+                ['iface' => 'eno1', 'type' => 'eth'],
+            ],
+            'get /nodes/pve2/network' => [
+                ['iface' => 'vmbr0.5', 'type' => 'vlan', 'vlan-id' => 5],
+            ],
+        ]);
+
+        $this->assertEquals([
+            (object) ['id' => 'pve1/eno1', 'node' => 'pve1', 'iface' => 'eno1', 'type' => 'eth'],
+            (object) [
+                'id' => 'pve1/vmbr0',
+                'node' => 'pve1',
+                'iface' => 'vmbr0',
+                'type' => 'bridge',
+                'bridge_ports' => 'eno1',
+            ],
+            (object) ['id' => 'pve2/vmbr0.5', 'node' => 'pve2', 'iface' => 'vmbr0.5', 'type' => 'vlan', 'vlan-id' => 5],
+        ], $api->getNodeNetworks());
+    }
+
+    public function testNodeNetworksFailIfNodeIsOffline()
+    {
+        $api = new FakeApi(['get /nodes' => [['node' => 'pve1', 'status' => 'offline']]]);
+
+        $this->expectException(\Exception::class);
+        $api->getNodeNetworks();
+    }
 }
