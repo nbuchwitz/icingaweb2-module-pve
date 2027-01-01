@@ -439,11 +439,13 @@ class Api
     }
 
     /**
-     * Log in to PVE API with authorization token
+     * Log in with an API token
+     *
+     * @param string $token TOKEN_ID=TOKEN_SECRET
      */
-    public function loginWithToken($token)
+    public function loginWithToken(#[\SensitiveParameter] $token)
     {
-        $this->loginToken = $token;
+        $this->loginToken = trim($token);
     }
 
     /**
@@ -451,7 +453,7 @@ class Api
      *
      * This will retrieve a session ticket and pass it with subsequent requests
      */
-    public function loginWithPassword($password)
+    public function loginWithPassword(#[\SensitiveParameter] $password)
     {
         if ($this->hasValidTicket()) {
             return;
